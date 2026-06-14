@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIBRIS | Minimalist Library</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fcfcf9;
+            --text: #2c3e50;
+            --accent: #5d5cde;
+            --border: #e1e1d7;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        /* Classic Elegant Header */
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin: 0;
+            letter-spacing: 2px;
+            color: #1a1a1a;
+        }
+
+        p.subtitle {
+            font-style: italic;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        /* Simplified Form */
+        .glass-panel {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            margin-bottom: 50px;
+        }
+
+        h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 1px solid var(--border);
+            border-radius: 6px; font-size: 15px; background: #fafafa;
+            transition: all 0.3s ease; box-sizing: border-box;
+        }
+
+        input:focus, textarea:focus {
+            outline: none; border-color: var(--accent); background: #fff;
+        }
+
+        textarea { grid-column: span 2; height: 100px; resize: vertical; }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px; border-radius: 6px; border: none;
+            cursor: pointer; font-weight: 600; transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-save { background: var(--text); color: white; width: 100%; grid-column: span 2; }
+        .btn-save:hover { background: #000; }
+
+        .search-area {
+            margin-top: 25px; display: flex; gap: 10px;
+            border-top: 1px solid #eee; padding-top: 20px;
+        }
+
+        /* The Grid */
+        .book-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .book-card {
+            background: white; border: 1px solid var(--border);
+            padding: 25px; border-radius: 8px; transition: transform 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+
+        .book-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+
+        .book-card h3 { margin: 10px 0; font-size: 1.4rem; color: #1a1a1a; }
+        .author { display: block; color: #e67e22; font-weight: 500; margin-bottom: 12px; }
+        .review { font-size: 0.95rem; color: #555; border-top: 1px solid #f5f5f5; padding-top: 15px; }
+
+        .genre-tag {
+            font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+            background: #f0f0f0; padding: 4px 8px; border-radius: 4px;
+        }
+
+        .card-btns { display: flex; gap: 15px; margin-top: 20px; }
+        .card-btns button {
+            background: none; border: none; padding: 0;
+            font-size: 13px; font-weight: 600; cursor: pointer; color: var(--accent);
+        }
+        .btn-delete { color: #c0392b !important; }
+
+        #emptyMsg { text-align: center; color: #95a5a6; padding: 40px; grid-column: 1 / -1; }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            textarea { grid-column: span 1; }
+            .btn-save { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>LIBRIS</h1>
+        <p class="subtitle">A curated collection of your literary journeys.</p>
+    </header>
+
+    <div class="glass-panel">
+        <h3 id="formTitle">Record a New Volume</h3>
+        <form id="bookForm">
+            <input type="hidden" id="editId">
+            <div class="form-grid">
+                <input type="text" id="title" placeholder="Title" required>
+                <input type="text" id="author" placeholder="Author" required>
+                <select id="genre" required>
+                    <option value="">-- Select Genre --</option>
+                    <option value="Fictional">Fictional</option>
+                    <option value="Novel">Novel</option>
+                    <option value="Biography">Biography</option>
+                    <option value="Sci-Fi">Sci-Fi</option>
+                    <option value="Classic">Classic</option>
+                </select>
+                <textarea id="review" placeholder="Your thoughts on this work..." required></textarea>
+                <button type="submit" id="saveBtn" class="btn btn-save">Add to Collection</button>
+            </div>
+        </form>
+
+        <div class="search-area">
+            <input type="text" id="searchInput" placeholder="Search by title...">
+            <button class="btn" style="background: #eee;" onclick="handleSearch()">Search</button>
+            <button class="btn" style="background: transparent;" onclick="resetSearch()">Clear</button>
+        </div>
+    </div>
+
+    <div id="bookGrid" class="book-grid">
+        </div>
+    <div id="emptyMsg">No Match Found.</div>
+</div>
+
+<script>
+    let library = JSON.parse(localStorage.getItem('libris_data')) || [];
+    const bookForm = document.getElementById('bookForm');
+    const bookGrid = document.getElementById('bookGrid');
+    const emptyMsg = document.getElementById('emptyMsg');
+
+    function display(data = library) {
+        bookGrid.innerHTML = '';
+        emptyMsg.style.display = data.length === 0 ? 'block' : 'none';
+
+        data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.innerHTML = `
+                <span class="genre-tag">${item.genre}</span>
+                <h3>${item.title}</h3>
+                <span class="author">By ${item.author}</span>
+                <p class="review">"${item.review}"</p>
+                <div class="card-btns">
+                    <button onclick="editEntry('${item.id}')">EDIT</button>
+                    <button class="btn-delete" onclick="deleteEntry('${item.id}')">REMOVE</button>
+                </div>
+            `;
+            bookGrid.appendChild(card);
+        });
+    }
+
+    bookForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const entry = {
+            id: id || Date.now().toString(),
+            title: document.getElementById('title').value,
+            author: document.getElementById('author').value,
+            genre: document.getElementById('genre').value,
+            review: document.getElementById('review').value
+        };
+
+        if (id) {
+            library = library.map(b => b.id === id ? entry : b);
+            document.getElementById('saveBtn').innerText = 'Add to Collection';
+            document.getElementById('formTitle').innerText = 'Record a New Volume';
+        } else {
+            library.push(entry);
+        }
+
+        saveData();
+        bookForm.reset();
+        document.getElementById('editId').value = '';
+    });
+
+    function deleteEntry(id) {
+        if (confirm("Remove this entry from your library?")) {
+            library = library.filter(b => b.id !== id);
+            saveData();
+        }
+    }
+
+    function editEntry(id) {
+        const b = library.find(x => x.id === id);
+        if(!b) return;
+        document.getElementById('editId').value = b.id;
+        document.getElementById('title').value = b.title;
+        document.getElementById('author').value = b.author;
+        document.getElementById('genre').value = b.genre;
+        document.getElementById('review').value = b.review;
+
+        document.getElementById('saveBtn').innerText = 'Update Entry';
+        document.getElementById('formTitle').innerText = 'Editing: ' + b.title;
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function handleSearch() {
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        display(library.filter(b => b.title.toLowerCase().includes(query)));
+    }
+
+    function resetSearch() {
+        document.getElementById('searchInput').value = '';
+        display();
+    }
+
+    function saveData() {
+        localStorage.setItem('libris_data', JSON.stringify(library));
+        display();
+    }
+
+    display();
+</script>
+
+</body>
+</html>
